@@ -1,0 +1,20 @@
+number: 3
+title:
+  text: 去便所
+  tl: khì piān-sóo
+background: default.svg
+veil: 0
+
+left:
+  - text: 做伙排隊去便所，
+    tl: tsò-hué pâi-tuī khì piān-sóo
+  - text: 放屎放尿免煩惱，
+    tl: pàng-sái pàng-jiō bián huân-ló
+  - text: 衛生紙摺予好，
+    tl: uē-sing-tsuá tsih hōo hó
+
+right:
+  - text: 尻川拭好愛沖水，
+    tl: kha-tshng tshit hó ài tshiâng-tsuí
+  - text: 雙手閣愛洗清氣。
+    tl: siang-tshiú koh ài sé tshing-khì

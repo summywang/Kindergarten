@@ -1,0 +1,20 @@
+number: 5
+title:
+  text: 上課矣
+  tl: siōng-khò --ah
+background: default.svg
+veil: 0
+
+left:
+  - text: 椅桌排予好，
+    tl: í-toh pâi hōo hó
+  - text: 坐踮椅仔頂，
+    tl: tsē tiàm í-á tíng
+  - text: 鉛筆課本囥佇面頭前，
+    tl: iân-pit khò-pún khǹg tī bīn-thâu-tsîng
+
+right:
+  - text: 認真讀冊毋通踮遐耍，
+    tl: jīn-tsin tha̍k-tsheh m̄-thang tiàm hia sńg
+  - text: 我是一個聽話好學生。
+    tl: guá sī tsi̍t ê thiann-uē hó ha̍k-sing

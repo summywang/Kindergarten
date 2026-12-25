@@ -1,0 +1,22 @@
+number: 4
+title:
+  text: 來洗手
+  tl: lâi sé tshiú
+background: default.svg
+veil: 0
+
+left:
+  - text: 用水沖予澹，
+    tl: iōng tsuí tshiâng hōo tâm
+  - text: 雪文抹予齊，
+    tl: sap-bûn buah hōo tsiâu
+  - text: 雙手洗清氣，
+    tl: siang-tshiú sé tshing-khì
+
+right:
+  - text: 捧水來沖水道頭，
+    tl: phóng tsuí lâi tshiâng tsuí-tō-thâu
+  - text: 提巾仔拭予焦，
+    tl: the̍h kin-á tshit hōo ta
+  - text: 才是真正𠢕。
+    tl: tsiah-sī tsin-tsiànn gâu

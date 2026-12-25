@@ -1,0 +1,18 @@
+number: 7
+title:
+  text: 逐項我攏會
+  tl: ta̍k hāng guá lóng ē
+background: default.svg
+veil: 0
+
+left:
+  - text: 我會曉穿衫佮穿鞋，
+    tl: guá ē-hiáu tshīng sann kah tshīng ê
+  - text: 嘛會曉掃地整理冊，
+    tl: mā ē-hiáu sàu-tè tsíng-lí tsheh
+
+right:
+  - text: 拭桌仔我嘛無問題，
+    tl: tshit toh-á guá mā bô būn-tê
+  - text: 逐項代誌我攏會。
+    tl: ta̍k hāng tāi-tsì guá lóng ē

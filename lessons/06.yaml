@@ -1,0 +1,20 @@
+number: 6
+title:
+  text: 睏晝
+  tl: khùn-tàu
+background: default.svg
+veil: 0
+
+left:
+  - text: 中晝食飽愛洗喙，
+    tl: tiong-tàu tsia̍h-pá ài sé-tshuì
+  - text: 洗喙了後去放尿，
+    tl: sé-tshuì liáu-āu khì pàng-jiō
+  - text: 準備來睏晝。
+    tl: tsún-pī lâi khùn-tàu
+
+right:
+  - text: 棉被蓋予好，
+    tl: mî-phuē kah hōo hó
+  - text: 目睭瞌瞌較緊睏。
+    tl: ba̍k-tsiu kheh-kheh khah kín khùn

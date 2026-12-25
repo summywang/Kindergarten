@@ -1,0 +1,20 @@
+number: 10
+title:
+  text: 來過年
+  tl: lâi kuè-nî
+background: default.svg
+veil: 0
+
+left:
+  - text: 過年過年真歡喜，
+    tl: kuè-nî kuè-nî tsin huann-hí
+  - text: 全家圍爐來團圓，
+    tl: tsuân-ke uî-lôo lâi thuân-înn
+  - text: 甜粿甜甜大趁錢，
+    tl: tinn-kué tinn-tinn tuā thàn-tsînn
+
+right:
+  - text: 逐家互相講恭喜，
+    tl: ta̍k-ke hōo-siong kóng kiong-hí
+  - text: 大人囡仔笑微微。
+    tl: tuā-lâng gín-á tshiò-bi-bi

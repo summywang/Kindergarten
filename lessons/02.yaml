@@ -1,0 +1,25 @@
+# 第 6 行「嗯」辭典查不到，m 只是佔位，等老師決定後要改
+number: 2
+title:
+  text: 來食飯
+  tl: lâi tsia̍h-pn̄g
+background: default.svg
+veil: 0
+
+left:
+  - text: 食飯矣~
+    tl: tsia̍h-pn̄g --ah
+  - text: 小朋友來食飯，
+    tl: sió pîng-iú lâi tsia̍h-pn̄g
+  - text: 你愛食滷肉飯，
+    tl: lí ài tsia̍h lóo-bah-pn̄g
+  - text: 伊愛食炒卵飯，
+    tl: i ài tsia̍h tshá-nn̄g-pn̄g
+
+right:
+  - text: 我欲食咖哩飯，
+    tl: guá beh tsia̍h ka-lí-pn̄g
+  - text: 嗯～芳芳好食閣營養，
+    tl: m phang-phang hó-tsia̍h koh îng-ióng
+  - text: 食飽了後收去囥。
+    tl: tsia̍h-pá liáu-āu siu khì khǹg
