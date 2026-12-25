@@ -1,0 +1,22 @@
+number: 9
+title:
+  text: 放學
+  tl: pàng-o̍h
+background: default.svg
+veil: 0
+
+left:
+  - text: 冊包物件款予好，
+    tl: tsheh-pau mi̍h-kiānn khuán hōo hó
+  - text: 通好準備來放學，
+    tl: thang-hó tsún-pī lâi pàng-o̍h
+  - text: 感謝老師教我來上課，
+    tl: kám-siā lāu-su kà guá lâi siōng-khò
+
+right:
+  - text: 逐家歡喜做伙學，
+    tl: ta̍k-ke huann-hí tsò-hué o̍h
+  - text: 老師再會、小朋友再會，
+    tl: lāu-su tsài-huē sió pîng-iú tsài-huē
+  - text: 明仔載再相會。
+    tl: bîn-á-tsài tsài siong-huē

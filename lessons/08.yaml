@@ -1,0 +1,24 @@
+number: 8
+title:
+  text: 一禮拜
+  tl: tsi̍t lé-pài
+background: default.svg
+veil: 0
+
+left:
+  - text: 拜一 阿公𤆬我去買筆，
+    tl: pài-it a-kong tshuā guá khì bé pit
+  - text: 拜二 阿爸𤆬我踅夜市，
+    tl: pài-jī a-pah tshuā guá se̍h iā-tshī
+  - text: 拜三 阿姐𤆬我去買衫，
+    tl: pài-sann a-tsí tshuā guá khì bé sann
+  - text: 拜四 阿兄𤆬我去考試，
+    tl: pài-sì a-hiann tshuā guá khì khó-tshì
+
+right:
+  - text: 拜五 小弟佮我去散步，
+    tl: pài-gōo sió-tī kah guá khì sàn-pōo
+  - text: 拜六 阿母𤆬我去台北（挽菱角），
+    tl: pài-la̍k a-bú tshuā guá khì Tâi-pak bán lîng-kak
+  - text: 禮拜 阿媽𤆬我去買菜（拜拜）。
+    tl: lé-pài a-má tshuā guá khì bé tshài pài-pài

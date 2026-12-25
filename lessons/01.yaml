@@ -1,0 +1,26 @@
+# 一行 text 對一行 tl；tl 用台羅，一個漢字一個音節，連字號或空格都可以
+number: 1
+title:
+  text: 你好，𠢕早
+  tl: lí hó gâu-tsá
+
+# 背景：放在 backgrounds/ 裡的檔名。一張圖會鋪滿左右兩頁。
+# 想左右各放一張，就寫成 [左頁.jpg, 右頁.jpg]
+background: default.svg
+
+# 背景太花、字不夠清楚時，把這個數字調大（0 = 沒有白霧，100 = 全白）
+veil: 0
+
+left:
+  - text: 逐家𠢕早 逐家好，
+    tl: ta̍k-ke gâu-tsá ta̍k-ke hó
+  - text: 你𠢕早 伊𠢕早，
+    tl: lí gâu-tsá i gâu-tsá
+  - text: 逐家攏𠢕早，
+    tl: ta̍k-ke lóng gâu-tsá
+
+right:
+  - text: 你好 伊好，我嘛好，
+    tl: lí hó i hó guá mā hó
+  - text: 逐家攏總好。
+    tl: ta̍k-ke lóng-tsóng hó
