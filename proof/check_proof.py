@@ -9,18 +9,18 @@ from docx import Document
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import zhuyin  # noqa: E402
 
-got, bad = [], 0
+got, blank, bad = [], [], 0
 for t in Document(sys.argv[1]).tables:
-    if len(t.rows) != 4 or t.cell(3, 0).text != "修正":
-        continue
-    tl, han, zy = ([c.text for c in t.rows[r].cells[1:]] for r in range(3))
+    tl, han, zy = ([c.text for c in t.rows[r].cells] for r in range(3))
     got.append("".join(han))
     for a, h, z in zip(tl, han, zy):
-        if a and a != "？":
+        if a:
             u = zhuyin.convert(a.strip("-"))
             want = ("°" if u["nasal"] else "") + u["zhuyin"] + str(u["tone"])
         else:
-            want = a
+            want = ""
+            if h.isalpha():
+                blank.append(h)
         if z != want or (a and len(h) != 1):
             bad += 1
             print("三列對不上：", a, h, z)
@@ -36,5 +36,5 @@ for a, b in zip(src, got):
         print("不同：", a, "|", b)
 if len(src) != len(got):
     bad += 1
-print(f"原稿 {len(src)} 行，校稿檔 {len(got)} 行，{bad} 處不同，共 {sum(len(x) for x in got)} 字（含標點）")
+print(f"原稿 {len(src)} 行，校稿檔 {len(got)} 行，{bad} 處不同，共 {sum(len(x) for x in got)} 字（含標點）；讀音留空：{"".join(blank) or "無"}")
 sys.exit(bool(bad))
