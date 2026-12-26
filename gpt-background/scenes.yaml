@@ -1,65 +1,54 @@
-# 每一課要 GPT 畫什麼。字的位置不用寫在這裡，build_gpt.py 會從實際排版量出來。
-# main：主角放哪一頁的下方；main_scene / other_scene：主角和配角；accent：右頁上方的小點綴（課文超過 6 行時字會上移到那裡，就不寫進提示詞）；calm：字後面的淡色底；note：這一課另外要注意的事（可不寫）
+# 每一課要 GPT 畫什麼。寫一兩句就好，太複雜 GPT 反而畫不好。
+# scene：一個場景；big：要畫大的東西；calm：放字的地方留什麼淡色底；style：畫風那句的補充（可不寫）
+# 畫面重點放哪裡不用寫，build_gpt.py 會看那一課的字排到多低來決定。
 1:
-  main: right
-  main_scene: 早上的幼兒園門口，三四個小朋友笑著揮手打招呼
-  other_scene: 老師蹲下來迎接一個背書包的小朋友
-  accent: 淡淡的太陽或一朵雲
-  calm: 清晨淡色的天空
+  scene: 早上的幼兒園門口，一群小朋友開心揮手說早安，老師蹲下來迎接他們。
+  big: 人物
+  lively: 表情和動作要生動
+  calm: 天空
 2:
-  main: right
-  main_scene: 夜市小吃攤前，小朋友坐著開心吃飯，桌上有滷肉飯、炒蛋飯、咖哩飯三碗，三種飯要分得出來
-  other_scene: 收好疊整齊的空碗和湯匙
-  accent: 一小串淡色燈籠
-  calm: 傍晚淡色的天空
-  note: 天色是傍晚，不要畫成深色夜空。
+  scene: 傍晚的台灣小吃攤，小朋友圍著桌子開心吃滷肉飯、炒蛋飯和咖哩飯。
+  big: 人物和食物
+  lively: 表情要生動
+  calm: 天空
+  style: 用水彩以外的媒材
 3:
-  main: right
-  main_scene: 小朋友在幼兒園廁所門外乖乖排隊，衣著整齊，不要畫如廁中的樣子
-  other_scene: 一捲衛生紙和摺好的衛生紙，旁邊有洗手台和肥皂
-  accent: 一扇透光的小窗
-  calm: 淡色素面牆
+  scene: 幼兒園的洗手間門口，小朋友一個接一個乖乖排隊，有人抱著一捲衛生紙。
+  big: 人物
+  lively: 表情和動作要生動
+  calm: 牆面
 4:
-  main: left
-  main_scene: 小朋友在洗手台前搓出滿手泡泡，水龍頭流著水
-  other_scene: 另一個小朋友用毛巾把手擦乾
-  accent: 兩三顆淡淡的大泡泡
-  calm: 淡色素面牆
-  note: 牆上不要畫磁磚格線。
+  scene: 幼兒園的洗手台前，小朋友開心洗手，滿手都是泡泡。
+  big: 人物和泡泡
+  lively: 表情和動作要生動
+  calm: 牆面
 5:
-  main: right
-  main_scene: 教室裡，小朋友端正坐在椅子上認真看書
-  other_scene: 排整齊的小桌椅，桌上放著鉛筆和課本，封面空白
-  accent: 一扇透光的小窗
-  calm: 淡色素面的教室牆
+  scene: 幼兒園教室裡，小朋友坐在小桌椅前，認真看著打開的書。
+  big: 人物
+  lively: 表情要生動
+  calm: 牆面
 6:
-  main: right
-  main_scene: 午休時間，小朋友蓋著棉被閉眼睡得很香
-  other_scene: 漱口杯、牙刷和一雙擺好的室內鞋
-  accent: 拉上一半的淡色窗簾
-  calm: 光線柔和的淡色牆
+  scene: 幼兒園的午休時間，小朋友蓋著棉被，睡得又香又甜。
+  big: 人物和棉被
+  lively: 表情要可愛
+  calm: 牆面
 7:
-  main: right
-  main_scene: 小朋友很有自信地拿抹布擦桌子
-  other_scene: 另一個小朋友正在穿鞋，旁邊有掃把和排整齊的書，封面空白
-  accent: 掛在牆上的一件小外套
-  calm: 淡色素面的室內牆
+  scene: 小朋友們很有自信地自己做事，有人擦桌子，有人掃地，有人穿鞋。
+  big: 人物
+  lively: 表情和動作要生動
+  calm: 牆面
 8:
-  main: right
-  main_scene: 一條小路上，由左到右是三個小場景：和弟弟散步、媽媽和一籃菱角、阿媽提著菜籃
-  other_scene: 同一條小路上，由左到右排四樣小東西：鉛筆、夜市小攤、衣服、空白的考卷
-  accent: 一朵淡淡的雲
-  calm: 淡色的天空
+  scene: 一家人帶著小朋友走在熱鬧的菜市場旁，阿媽提著菜籃，大家有說有笑。
+  big: 人物
+  lively: 表情和動作要生動
+  calm: 天空
 9:
-  main: right
-  main_scene: 放學時，小朋友背著書包和老師揮手說再見
-  other_scene: 收拾好的書包、水壺和帽子
-  accent: 淡淡的夕陽或一朵雲
-  calm: 下午淡黃色的天空
+  scene: 下午放學的幼兒園門口，小朋友背著書包，笑著跟老師揮手說再見。
+  big: 人物
+  lively: 表情和動作要生動
+  calm: 天空
 10:
-  main: right
-  main_scene: 過年圍爐，阿公阿媽、爸媽和小朋友圍著圓桌笑咪咪，中間有火鍋
-  other_scene: 一盤年糕、橘子和空白的紅包
-  accent: 一兩個小燈籠，上面不要有字
-  calm: 米色或淺粉色的牆
-  note: 紅色只用在主角、配角和燈籠。
+  scene: 過年的晚上，阿公阿媽、爸爸媽媽和小朋友圍著圓桌吃火鍋，笑得很開心。
+  big: 人物和圓桌
+  lively: 表情要生動
+  calm: 牆面

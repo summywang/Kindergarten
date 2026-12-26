@@ -21,10 +21,7 @@ import build  # noqa: E402
 W, H = 3072, 2048                 # GPT 的標準橫式比例 3:2
 SPREAD_W = round(H * 420 / 297)   # 跨頁本身是 1.414:1，左右各多出約 3%，套圖時會裁掉
 PAD = (W - SPREAD_W) // 2
-SLACK = 3                         # 字的範圍每邊多留 3%，課文小改時不用重畫
-GAP = 2                           # 主角和字之間再隔 2%
 TITLE_END = 0.235                 # 左頁標題和課文的分界（從上面算）
-ACCENT = (54, 92, 5, 20)          # 右頁最上方的小點綴；字上移到這裡時就不畫
 NAMES = "一二三四五六七八九十"
 
 
@@ -40,46 +37,37 @@ def layout(data):
     return page, np.array(page.convert("L")) < 250
 
 
-def zone(mask, x0, x1, y0, y1):
-    """這一塊裡有字的範圍，% ，已加上餘裕"""
-    part = mask[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)]
-    ys, xs = np.where(part.any(1))[0], np.where(part.any(0))[0]
-    px = lambda v, o: 100 * (v / W + o)
-    py = lambda v, o: 100 * (v / H + o)
-    return (max(0, int(px(xs[0], x0)) - SLACK), min(100, int(px(xs[-1], x0)) + 1 + SLACK),
-            max(0, int(py(ys[0], y0)) - SLACK), min(100, int(py(ys[-1], y0)) + 1 + SLACK))
+def text_bottom(mask, x0, x1, y0=0):
+    """這一塊的字排到多低，從上面算的 %"""
+    rows = np.where(mask[int(y0 * H):, int(x0 * W):int(x1 * W)].any(1))[0]
+    return 100 * (rows[-1] / H + y0)
+
+
+def placement(left, right):
+    """看左右頁的字排到多低，用白話說畫面重點放哪裡、哪裡留白"""
+    if left > 70:                 # 左頁 4 行，左邊幾乎排滿
+        return "右下方", "左邊和上半部"
+    if right > 55:                # 左右都 3 行
+        return "畫面下方", "上面大半"
+    return "畫面下半部", "上半部"
 
 
 def make(number, scene):
     data = build.load(HERE.parent / "lessons" / f"{number:02d}.yaml")
     page, mask = layout(data)
-    zones = {"標題": zone(mask, 0, .5, 0, TITLE_END),
-             "左頁課文": zone(mask, 0, .5, TITLE_END, 1),
-             "右頁課文": zone(mask, .5, 1, 0, 1)}   # 右頁沒有標題
-    spots = {"left": (8, 46, zones["左頁課文"][3] + GAP, 95),
-             "right": (54, 92, zones["右頁課文"][3] + GAP, 95)}
-    other = "left" if scene["main"] == "right" else "right"
-    say = lambda z: f"橫 {z[0]}–{z[1]}%，直 {z[2]}–{z[3]}%"
-    side = {"left": "左頁下方", "right": "右頁下方"}
+    where, empty = placement(text_bottom(mask, 0, .5, TITLE_END), text_bottom(mask, .5, 1))
     title = "".join(u.get("text", "") for u in data["title"])
     prompt = (HERE / "prompt.txt").read_text(encoding="utf-8").format(
-        number=NAMES[number - 1], title=title, calm=scene["calm"],
-        note=f"\n・{scene['note']}" if scene.get("note") else "",
-        subjects=(f"・主角放{side[scene['main']]}（{say(spots[scene['main']])}）：{scene['main_scene']}\n"
-                  f"・配角放{side[other]}（{say(spots[other])}），畫小一點：{scene['other_scene']}"
-                  + (f"\n・右頁最上方（{say(ACCENT)}）可以有小點綴，要畫得淡：{scene['accent']}"
-                     if zones["右頁課文"][2] > ACCENT[3] else "")),
-        zones="\n".join(f"・{k}：{say(z)}" for k, z in zones.items()))
-    name = f"第{number:02d}課-{title.replace('，', '')}"
-    return name, title, page, prompt, zones, spots
+        scene=scene["scene"], big=scene["big"], lively=scene["lively"], calm=scene["calm"],
+        where=where, empty=empty, style=f"{scene['style']}，" if scene.get("style") else "")
+    return f"第{number:02d}課-{title.replace('，', '')}", title, page, prompt, where
 
 
 HEAD = """# 十課背景圖提示詞
 
-1. 畫風由 GPT 決定，每一課都要不同。請在同一個對話裡一課一課做，它才知道哪些風格用過了；換新對話時，先告訴它用過哪些。
-2. 附上同一課的位置圖，再貼上提示詞。
-3. 先做一課試試看，滿意後再做其他課。
-4. 圖回來如果字的地方太花，可以回它：「其他都不要改，只把放字的三塊改成更淡、更單純的底。」
+1. 每一課開一個新對話，直接貼那一課的提示詞，不用附位置圖。
+2. 畫風由 GPT 決定，每一課都要不同。如果跟前面的課太像，回它：「換一種完全不同的媒材和畫風。」
+3. 先做一課，滿意後再做下一課。字的位置之後會配合圖微調。
 """
 
 
@@ -90,13 +78,13 @@ def main():
     (out / "提示詞").mkdir(parents=True, exist_ok=True)
     doc, files = [HEAD], []
     for n in chosen:
-        name, title, page, prompt, zones, spots = make(n, scenes[n])
+        name, title, page, prompt, where = make(n, scenes[n])
         img, txt = out / f"{name}-位置圖.png", out / "提示詞" / f"{name}-提示詞.txt"
         page.save(img, optimize=True)
         txt.write_text(prompt, encoding="utf-8")
         files += [img, txt]
-        doc.append(f"## 第{NAMES[n - 1]}課　{title}\n\n附圖：{img.name}\n\n```text\n{prompt.strip()}\n```\n")
-        print(name, zones, spots)
+        doc.append(f"## 第{NAMES[n - 1]}課　{title}\n\n```text\n{prompt.strip()}\n```\n")
+        print(name, where)
     if len(chosen) == len(scenes):
         md = out / "十課提示詞.md"
         md.write_text("\n".join(doc), encoding="utf-8")
