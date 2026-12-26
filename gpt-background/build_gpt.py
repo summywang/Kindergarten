@@ -23,7 +23,8 @@ SPREAD_W = round(H * 420 / 297)   # 跨頁本身是 1.414:1，左右各多出約
 PAD = (W - SPREAD_W) // 2
 SLACK = 3                         # 字的範圍每邊多留 3%，課文小改時不用重畫
 GAP = 2                           # 主角和字之間再隔 2%
-TITLE_END = 0.235                 # 標題和課文的分界（從上面算）
+TITLE_END = 0.235                 # 左頁標題和課文的分界（從上面算）
+ACCENT = (54, 92, 5, 20)          # 右頁最上方的小點綴；字上移到這裡時就不畫
 NAMES = "一二三四五六七八九十"
 
 
@@ -54,7 +55,7 @@ def make(number, scene):
     page, mask = layout(data)
     zones = {"標題": zone(mask, 0, .5, 0, TITLE_END),
              "左頁課文": zone(mask, 0, .5, TITLE_END, 1),
-             "右頁課文": zone(mask, .5, 1, TITLE_END, 1)}
+             "右頁課文": zone(mask, .5, 1, 0, 1)}   # 右頁沒有標題
     spots = {"left": (8, 46, zones["左頁課文"][3] + GAP, 95),
              "right": (54, 92, zones["右頁課文"][3] + GAP, 95)}
     other = "left" if scene["main"] == "right" else "right"
@@ -62,10 +63,12 @@ def make(number, scene):
     side = {"left": "左頁下方", "right": "右頁下方"}
     title = "".join(u.get("text", "") for u in data["title"])
     prompt = (HERE / "prompt.txt").read_text(encoding="utf-8").format(
-        number=NAMES[number - 1], title=title, accent=scene["accent"], calm=scene["calm"],
+        number=NAMES[number - 1], title=title, calm=scene["calm"],
         note=f"\n・{scene['note']}" if scene.get("note") else "",
         subjects=(f"・主角放{side[scene['main']]}（{say(spots[scene['main']])}）：{scene['main_scene']}\n"
-                  f"・配角放{side[other]}（{say(spots[other])}），畫小一點：{scene['other_scene']}"),
+                  f"・配角放{side[other]}（{say(spots[other])}），畫小一點：{scene['other_scene']}"
+                  + (f"\n・右頁最上方（{say(ACCENT)}）可以有小點綴，要畫得淡：{scene['accent']}"
+                     if zones["右頁課文"][2] > ACCENT[3] else "")),
         zones="\n".join(f"・{k}：{say(z)}" for k, z in zones.items()))
     name = f"第{number:02d}課-{title.replace('，', '')}"
     return name, title, page, prompt, zones, spots

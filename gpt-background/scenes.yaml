@@ -1,5 +1,5 @@
 # 每一課要 GPT 畫什麼。字的位置不用寫在這裡，build_gpt.py 會從實際排版量出來。
-# main：主角放哪一頁的下方；main_scene / other_scene：主角和配角；accent：右頁上方的小點綴；calm：字後面的淡色底；note：這一課另外要注意的事（可不寫）
+# main：主角放哪一頁的下方；main_scene / other_scene：主角和配角；accent：右頁上方的小點綴（課文超過 6 行時字會上移到那裡，就不寫進提示詞）；calm：字後面的淡色底；note：這一課另外要注意的事（可不寫）
 1:
   main: right
   main_scene: 早上的幼兒園門口，三四個小朋友笑著揮手打招呼

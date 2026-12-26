@@ -21,6 +21,7 @@
 #let title-y  = 47mm                  // 標題漢字基線，從頁面上緣算
 #let first-y  = 96mm                  // 第一行課文基線
 #let line-gap = 41mm                  // 行距
+#let lift-over = 6                     // 課文超過這個行數，右頁文字整塊上移一行，下方多留給插畫
 // ───────────────────────────────
 
 #let page-w = 210mm
@@ -98,18 +99,18 @@
   (s * calc.min(1, room / widest(p)), p)
 }
 
-#let veil-of(lines, s, pitch, x) = if d.veil > 0 and lines.len() > 0 {
+#let veil-of(lines, s, pitch, x, y) = if d.veil > 0 and lines.len() > 0 {
   let pad = 7mm
   let w = calc.max(..lines.map(l => line-width(l, s, pitch)))
-  place(dx: x - pad, dy: first-y - s * 1.5 - pad,
+  place(dx: x - pad, dy: y - s * 1.5 - pad,
     rect(width: w + 2 * pad, height: line-gap * (lines.len() - 1) + s * 2.15 + 2 * pad,
       radius: 9mm, fill: white.transparentize(100% - d.veil * 1%)))
 }
 
-#let text-block(lines, s, pitch, x) = {
-  veil-of(lines, s, pitch, x)
+#let text-block(lines, s, pitch, x, y) = {
+  veil-of(lines, s, pitch, x, y)
   for (i, l) in lines.enumerate() {
-    place(dx: x, dy: first-y + line-gap * i, line-of(l, s, font-text, 400, pitch))
+    place(dx: x, dy: y + line-gap * i, line-of(l, s, font-text, 400, pitch))
   }
 }
 
@@ -147,8 +148,9 @@
   place(dx: bleed, dy: bleed, {
     let (s, pitch) = fit(d.left + d.right, size-text, pitch-text, pitch-tight, avail)
     title-block()
-    text-block(d.left, s, pitch, margin-outer)
-    text-block(d.right, s, pitch, page-w + margin-gutter)
+    text-block(d.left, s, pitch, margin-outer, first-y)
+    let lifted = d.left.len() + d.right.len() > lift-over
+    text-block(d.right, s, pitch, page-w + margin-gutter, if lifted { first-y - line-gap } else { first-y })
   })
 }
 
