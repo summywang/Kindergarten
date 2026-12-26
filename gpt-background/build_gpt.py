@@ -58,7 +58,7 @@ def make(number, scene):
     where, empty = placement(text_bottom(mask, 0, .5, TITLE_END), text_bottom(mask, .5, 1))
     title = "".join(u.get("text", "") for u in data["title"])
     prompt = (HERE / "prompt.txt").read_text(encoding="utf-8").format(
-        scene=scene["scene"], big=scene["big"], lively=scene["lively"], calm=scene["calm"],
+        scene=scene["scene"], big=scene["big"], mood=scene["mood"], calm=scene["calm"],
         where=where, empty=empty, style=f"{scene['style']}，" if scene.get("style") else "")
     return f"第{number:02d}課-{title.replace('，', '')}", title, page, prompt, where
 
