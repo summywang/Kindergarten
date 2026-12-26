@@ -6,6 +6,7 @@
     python build.py 1 --bleed 3   四邊加 3mm 出血（送印刷廠用）
 """
 import argparse
+import io
 import json
 import pathlib
 import sys
@@ -13,12 +14,15 @@ import tempfile
 
 import typst
 import yaml
+from PIL import Image
 
 import zhuyin
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PUNCT = set("，。、！？：；～~（）「」—…")
 MAX_LINES = 4
+BANDS = 30                      # 每頁由上到下取幾次底色，漸層的背景才會跟著變
+INK = (31, 26, 23)               # 和 template 的 ink 一樣
 
 
 def units(line, where):
@@ -58,18 +62,62 @@ def load(path):
         "right": [units(l, path.name) for l in raw["right"]],
         "background": [f"/backgrounds/{b}" for b in bg],
         "veil": raw.get("veil", 0),
+        "halo": raw.get("halo"),
     }
 
 
+def luminance(rgb):
+    c = [v / 255 / 12.92 if v <= 10 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def base_color(area, veil):
+    """這塊背景裡面積最大的顏色。底色太深時往白色調，黑字才讀得出來"""
+    raw = area.tobytes()
+    pixels = list(zip(raw[::3], raw[1::3], raw[2::3]))
+    groups = {}
+    for p in pixels:
+        groups.setdefault(tuple(v // 16 for v in p), []).append(p)
+    center = max(groups, key=lambda k: len(groups[k]))
+    near = [p for k, g in groups.items() if all(abs(a - b) <= 1 for a, b in zip(k, center)) for p in g]
+    rgb = [sum(p[i] for p in near) / len(near) for i in range(3)]
+    rgb = [v + (255 - v) * veil / 100 for v in rgb]
+    while (luminance(rgb) + 0.05) / (luminance(INK) + 0.05) < 7:
+        rgb = [v + (255 - v) * 0.1 for v in rgb]
+    return "#%02x%02x%02x" % tuple(round(v) for v in rgb)
+
+
+def halo_colors(data):
+    """字的描邊顏色：左頁、右頁各一串，由上到下"""
+    if data["halo"]:
+        h = data["halo"]
+        return [[c] for c in (h if isinstance(h, list) else [h, h])]
+    png = typst_compile(data, "background", None, format="png", ppi=18)
+    img = Image.open(io.BytesIO(png)).convert("RGB")
+    w, h = img.size
+    half = h * 14 / 297            # 一行字大約高 28mm
+    out = []
+    for x in (0, w - w // 2):
+        mids = [(i + 0.5) * h / BANDS for i in range(BANDS)]
+        out.append([base_color(img.crop((x, max(0, int(m - half)), x + w // 2, min(h, int(m + half)))),
+                               data["veil"]) for m in mids])
+    return out
+
+
 def compile_pdf(data, mode, output, bleed=0, **kw):
+    typst_compile({**data, "halo": halo_colors(data)}, mode, output, bleed, **kw)
+
+
+def typst_compile(data, mode, output, bleed=0, **kw):
+    data = {k: v for k, v in data.items() if v is not None}
     # Typst 只讀專案資料夾裡的檔案，所以暫存檔放在這裡，做完就刪
     with tempfile.NamedTemporaryFile("w", suffix=".json", dir=ROOT, encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
         f.flush()
-        typst.compile(ROOT / "template" / "spread.typ", output=output, root=ROOT,
-                      font_paths=[ROOT / "fonts"], ignore_system_fonts=True,
-                      sys_inputs={"data": "/" + pathlib.Path(f.name).name,
-                                  "mode": mode, "bleed": str(bleed)}, **kw)
+        return typst.compile(ROOT / "template" / "spread.typ", output=output, root=ROOT,
+                             font_paths=[ROOT / "fonts"], ignore_system_fonts=True,
+                             sys_inputs={"data": "/" + pathlib.Path(f.name).name,
+                                         "mode": mode, "bleed": str(bleed)}, **kw)
 
 
 def main():

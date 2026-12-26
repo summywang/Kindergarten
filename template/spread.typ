@@ -4,8 +4,7 @@
 // ───────── 可以調的設計值 ─────────
 #let ink        = rgb("#1f1a17")      // 字的顏色
 #let accent     = rgb("#ee7b30")      // 課次圓圈
-#let halo       = white               // 字外圍的描邊，讓字在任何背景上都看得清楚
-#let halo-width = 0.13                // 描邊粗細（相對字級）
+#let halo-width = 0.13                // 字外圍描邊的粗細（相對字級）；顏色由 build.py 配合每一課的底色
 
 #let font-text  = "Iansui"            // 課文漢字、注音
 #let font-title = "Chiron GoRound TC" // 標題漢字、課次
@@ -28,13 +27,17 @@
 #let page-h = 297mm
 
 #let d = json(sys.inputs.data)
-#let mode = sys.inputs.at("mode", default: "spread")   // spread | pages | text
+#let mode = sys.inputs.at("mode", default: "spread")   // spread | pages | text | background
 #let bleed = float(sys.inputs.at("bleed", default: "0")) * 1mm
 
 #set text(fill: ink, top-edge: "baseline", bottom-edge: "baseline", lang: "zh", region: "tw")
 
-// 白色描邊。整行的描邊先畫完，字才疊上去，這樣不會蓋到隔壁的字
-#let haloed(size, body) = text(fill: halo,
+// 描邊用那一行後面的底色：halo 是左頁、右頁由上到下等分取的顏色。整行的描邊先畫完，字才疊上去，這樣不會蓋到隔壁的字
+#let halo-at(side, y) = {
+  let colors = d.at("halo", default: (("#ffffff",), ("#ffffff",))).at(side)
+  rgb(colors.at(calc.clamp(int(y / page-h * colors.len()), 0, colors.len() - 1)))
+}
+#let haloed(size, halo, body) = text(fill: halo,
   stroke: (paint: halo, thickness: size * halo-width * 2, join: "round"), body)
 
 // 注音的 ㄧ 橫排時要寫成直的，和課本一樣
@@ -68,12 +71,12 @@
 #let line-width(units, s, pitch) = units.map(u => unit-width(u, s, pitch)).sum(default: 0pt)
 
 // 一行：三排各自對齊基線、每個字置中
-#let line-of(units, s, font, weight, pitch) = for pass in ("halo", "ink") {
+#let line-of(units, s, font, weight, pitch, halo) = for pass in ("halo", "ink") {
   let x = 0pt
   for u in units {
     let w = unit-width(u, s, pitch)
     let put(dy, size, body) = place(dx: x + (w - measure(body).width) / 2, dy: dy,
-      if pass == "halo" { haloed(size, body) } else { body })
+      if pass == "halo" { haloed(size, halo, body) } else { body })
     if u.kind == "han" {
       put(-s * 1.03, s * ratio-roman, roman-of(u, s))
       put(s * 0.50, s * ratio-zhuyin, zhuyin-of(u, s))
@@ -107,10 +110,10 @@
       radius: 9mm, fill: white.transparentize(100% - d.veil * 1%)))
 }
 
-#let text-block(lines, s, pitch, x, y) = {
+#let text-block(lines, s, pitch, x, y, side) = {
   veil-of(lines, s, pitch, x, y)
   for (i, l) in lines.enumerate() {
-    place(dx: x, dy: y + line-gap * i, line-of(l, s, font-text, 400, pitch))
+    place(dx: x, dy: y + line-gap * i, line-of(l, s, font-text, 400, pitch, halo-at(side, y + line-gap * i)))
   }
 }
 
@@ -127,7 +130,7 @@
     circle(radius: badge-r, fill: accent, stroke: 1.2mm + white, inset: 0pt,
       align(center + horizon, text(font: font-title, weight: 700, size: 44pt, fill: white,
         top-edge: "bounds", bottom-edge: "bounds", str(d.number)))))
-  place(dx: x, dy: title-y, line-of(d.title, s, font-title, 700, pitch))
+  place(dx: x, dy: title-y, line-of(d.title, s, font-title, 700, pitch, halo-at(0, title-y)))
 }
 
 // 背景：一張圖鋪滿兩頁；給兩張就左右各一
@@ -148,9 +151,10 @@
   place(dx: bleed, dy: bleed, {
     let (s, pitch) = fit(d.left + d.right, size-text, pitch-text, pitch-tight, avail)
     title-block()
-    text-block(d.left, s, pitch, margin-outer, first-y)
+    text-block(d.left, s, pitch, margin-outer, first-y, 0)
     let lifted = d.left.len() + d.right.len() > lift-over
-    text-block(d.right, s, pitch, page-w + margin-gutter, if lifted { first-y - line-gap } else { first-y })
+    text-block(d.right, s, pitch, page-w + margin-gutter, if lifted { first-y - line-gap } else { first-y },
+      1)
   })
 }
 
@@ -163,5 +167,5 @@
 } else {
   set page(width: 2 * page-w + 2 * bleed, height: page-h + 2 * bleed, margin: 0pt,
     fill: if mode == "text" { none } else { white })
-  spread(bg: mode != "text")
+  if mode == "background" { background() } else { spread(bg: mode != "text") }
 }

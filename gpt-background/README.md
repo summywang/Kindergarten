@@ -5,7 +5,7 @@
 課文或版面改了，重新產生：
 
 ```sh
-python3 -m pip install -r requirements.txt numpy pillow
+python3 -m pip install -r requirements.txt numpy
 python3 gpt-background/build_gpt.py
 ```
 

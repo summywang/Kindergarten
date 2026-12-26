@@ -27,7 +27,7 @@ def layout(data):
     """課文排在 3:2 白底上時，字的遮罩"""
     with tempfile.TemporaryDirectory() as tmp:
         png = pathlib.Path(tmp) / "text.png"
-        build.compile_pdf(data, "text", png, format="png", ppi=H / 297 * 25.4)
+        build.compile_pdf({**data, "halo": "#ffffff"}, "text", png, format="png", ppi=H / 297 * 25.4)
         text = Image.open(io.BytesIO(png.read_bytes())).convert("RGBA").resize((SPREAD_W, H))
     page = Image.new("RGBA", (W, H), "white")
     page.alpha_composite(text, (PAD, 0))
