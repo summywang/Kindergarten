@@ -11,7 +11,6 @@ import tempfile
 import zipfile
 
 import numpy as np
-import yaml
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -22,7 +21,8 @@ W, H = 3072, 2048                 # GPT 的標準橫式比例 3:2
 SPREAD_W = round(H * 420 / 297)   # 跨頁本身是 1.414:1，左右各多出約 3%，套圖時會裁掉
 PAD = (W - SPREAD_W) // 2
 TITLE_END = 0.235                 # 左頁標題和課文的分界（從上面算）
-NAMES = "一二三四五六七八九十"
+# 作圖範圍：（說法，從上面算的起點 %），由大到小；字排到的地方不能超過起點
+AREAS = [("下半部", 50), ("下面三分之一", 66.7), ("最下面五分之一", 80)]
 
 
 def layout(data):
@@ -43,51 +43,53 @@ def text_bottom(mask, x0, x1, y0=0):
     return 100 * (rows[-1] / H + y0)
 
 
-def placement(left, right):
-    """看左右頁的字排到多低，用白話說畫面重點放哪裡、哪裡留白"""
-    if left > 70:                 # 左頁 4 行，左邊幾乎排滿
-        return "右下方", "左邊和上半部"
-    if right > 55:                # 左右都 3 行
-        return "畫面下方", "上面大半"
-    return "畫面下半部", "上半部"
+def area(bottom):
+    """字下面放得下的最大作圖範圍"""
+    for words, top in AREAS:
+        if bottom <= top:
+            return words
+    raise SystemExit(f"字排到 {bottom:.0f}%，下面放不下圖")
 
 
-def make(number, scene):
+def make(number):
     data = build.load(HERE.parent / "lessons" / f"{number:02d}.yaml")
     page, mask = layout(data)
-    where, empty = placement(text_bottom(mask, 0, .5, TITLE_END), text_bottom(mask, .5, 1))
+    bottoms = text_bottom(mask, 0, .5, TITLE_END), text_bottom(mask, .5, 1)
+    left, right = map(area, bottoms)
+    where = f"左右兩頁都是{left}" if left == right else f"左頁{left}、右頁{right}"
     title = "".join(u.get("text", "") for u in data["title"])
-    prompt = (HERE / "prompt.txt").read_text(encoding="utf-8").format(
-        scene=scene["scene"], big=scene["big"], mood=scene["mood"], calm=scene["calm"],
-        where=where, empty=empty, style=f"{scene['style']}，" if scene.get("style") else "")
-    return f"第{number:02d}課-{title.replace('，', '')}", title, page, prompt, where
+    return f"第{number:02d}課-{title.replace('，', '')}", page, f"第 {number} 課：{where}", bottoms
 
 
-HEAD = """# 十課背景圖提示詞
+def prompt(lines, draw):
+    text = (HERE / "prompt.txt").read_text(encoding="utf-8")
+    return text.format(areas="\n".join(lines), draw=draw)
 
-1. 每一課開一個新對話，直接貼那一課的提示詞，不用附位置圖。
-2. 畫風由 GPT 決定，每一課都要不同。如果跟前面的課太像，回它：「換一種完全不同的媒材和畫風。」
-3. 先做一課，滿意後再做下一課。字的位置之後會配合圖微調。
+
+HEAD = """# 十課作圖範圍提示詞
+
+十課都在這段，貼給 GPT 一次就好。角色、場景和畫風直接跟 GPT 說。
 """
 
 
 def main():
-    scenes = yaml.safe_load((HERE / "scenes.yaml").read_text(encoding="utf-8"))
-    chosen = [int(a) for a in sys.argv[1:]] or sorted(scenes)
+    lessons = sorted(int(p.stem) for p in (HERE.parent / "lessons").glob("[0-9][0-9].yaml"))
+    chosen = [int(a) for a in sys.argv[1:]] or lessons
     out = HERE / "output"
     (out / "提示詞").mkdir(parents=True, exist_ok=True)
-    doc, files = [HEAD], []
+    lines, files = [], []
     for n in chosen:
-        name, title, page, prompt, where = make(n, scenes[n])
+        name, page, line, bottoms = make(n)
         img, txt = out / f"{name}-位置圖.png", out / "提示詞" / f"{name}-提示詞.txt"
         page.save(img, optimize=True)
-        txt.write_text(prompt, encoding="utf-8")
+        txt.write_text(prompt([line], f"請畫第 {n} 課。"), encoding="utf-8")
         files += [img, txt]
-        doc.append(f"## 第{NAMES[n - 1]}課　{title}\n\n```text\n{prompt.strip()}\n```\n")
-        print(name, where)
-    if len(chosen) == len(scenes):
+        lines.append(line)
+        print(line, "字排到 %.1f%% / %.1f%%" % bottoms)
+    if chosen == lessons:
         md = out / "十課提示詞.md"
-        md.write_text("\n".join(doc), encoding="utf-8")
+        body = prompt(lines, f"先畫第 {lessons[0]} 課。").strip()
+        md.write_text(f"{HEAD}\n```text\n{body}\n```\n", encoding="utf-8")
         with zipfile.ZipFile(out / "十課位置圖和提示詞.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for f in [md, *files]:
                 z.write(f, f.relative_to(out))
