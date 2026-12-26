@@ -1,0 +1,65 @@
+# 每一課要 GPT 畫什麼。字的位置不用寫在這裡，build_gpt.py 會從實際排版量出來。
+# main：主角放哪一頁的下方；main_scene / other_scene：主角和配角；accent：右頁上方的小點綴；calm：字後面的淡色底；note：這一課另外要注意的事（可不寫）
+1:
+  main: right
+  main_scene: 早上的幼兒園門口，三四個小朋友笑著揮手打招呼
+  other_scene: 老師蹲下來迎接一個背書包的小朋友
+  accent: 淡淡的太陽或一朵雲
+  calm: 清晨淡色的天空
+2:
+  main: right
+  main_scene: 夜市小吃攤前，小朋友坐著開心吃飯，桌上有滷肉飯、炒蛋飯、咖哩飯三碗，三種飯要分得出來
+  other_scene: 收好疊整齊的空碗和湯匙
+  accent: 一小串淡色燈籠
+  calm: 傍晚淡色的天空
+  note: 天色是傍晚，不要畫成深色夜空。
+3:
+  main: right
+  main_scene: 小朋友在幼兒園廁所門外乖乖排隊，衣著整齊，不要畫如廁中的樣子
+  other_scene: 一捲衛生紙和摺好的衛生紙，旁邊有洗手台和肥皂
+  accent: 一扇透光的小窗
+  calm: 淡色素面牆
+4:
+  main: left
+  main_scene: 小朋友在洗手台前搓出滿手泡泡，水龍頭流著水
+  other_scene: 另一個小朋友用毛巾把手擦乾
+  accent: 兩三顆淡淡的大泡泡
+  calm: 淡色素面牆
+  note: 牆上不要畫磁磚格線。
+5:
+  main: right
+  main_scene: 教室裡，小朋友端正坐在椅子上認真看書
+  other_scene: 排整齊的小桌椅，桌上放著鉛筆和課本，封面空白
+  accent: 一扇透光的小窗
+  calm: 淡色素面的教室牆
+6:
+  main: right
+  main_scene: 午休時間，小朋友蓋著棉被閉眼睡得很香
+  other_scene: 漱口杯、牙刷和一雙擺好的室內鞋
+  accent: 拉上一半的淡色窗簾
+  calm: 光線柔和的淡色牆
+7:
+  main: right
+  main_scene: 小朋友很有自信地拿抹布擦桌子
+  other_scene: 另一個小朋友正在穿鞋，旁邊有掃把和排整齊的書，封面空白
+  accent: 掛在牆上的一件小外套
+  calm: 淡色素面的室內牆
+8:
+  main: right
+  main_scene: 一條小路上，由左到右是三個小場景：和弟弟散步、媽媽和一籃菱角、阿媽提著菜籃
+  other_scene: 同一條小路上，由左到右排四樣小東西：鉛筆、夜市小攤、衣服、空白的考卷
+  accent: 一朵淡淡的雲
+  calm: 淡色的天空
+9:
+  main: right
+  main_scene: 放學時，小朋友背著書包和老師揮手說再見
+  other_scene: 收拾好的書包、水壺和帽子
+  accent: 淡淡的夕陽或一朵雲
+  calm: 下午淡黃色的天空
+10:
+  main: right
+  main_scene: 過年圍爐，阿公阿媽、爸媽和小朋友圍著圓桌笑咪咪，中間有火鍋
+  other_scene: 一盤年糕、橘子和空白的紅包
+  accent: 一兩個小燈籠，上面不要有字
+  calm: 米色或淺粉色的牆
+  note: 紅色只用在主角、配角和燈籠。
