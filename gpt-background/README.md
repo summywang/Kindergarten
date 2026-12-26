@@ -9,7 +9,8 @@ python3 -m pip install -r requirements.txt numpy pillow
 python3 gpt-background/build_gpt.py
 ```
 
-- 提示詞刻意寫短：一個場景、重點放哪裡、哪裡留白。寫太多限制，GPT 會把人物畫小、畫面變空。
+- 提示詞刻意寫短：一個場景、重點放哪裡、哪裡留白。寫太多限制，GPT 會把主角畫小、畫面變空。
+- 主角是小動物，不是小朋友；老師和家人也畫成動物。
 - 每課要畫什麼：改 `scenes.yaml`。提示詞的共用文字：改 `prompt.txt`。
 - 重點放哪裡、哪裡留白，會看那一課的字排到多低自動決定。
 - 位置圖是我們排版對照用的，不用附給 GPT。
