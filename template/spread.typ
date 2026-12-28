@@ -6,6 +6,8 @@
 #let accent     = rgb("#ee7b30")      // 課次圓圈
 #let halo-width = 0.13                // 字外圍描邊的粗細（相對字級）；顏色由 build.py 配合每一課的底色
 
+#let bold-width = 0.024                // 課文、拼音、注音加粗多少（相對字級）；0 = 字型原本的粗細
+
 #let font-text  = "Iansui"            // 課文漢字、注音
 #let font-title = "Chiron GoRound TC" // 標題漢字、課次
 #let font-roman = "STIX Two Text"     // 羅馬拼音、聲調數字
@@ -39,6 +41,9 @@
 }
 #let haloed(size, halo, body) = text(fill: halo,
   stroke: (paint: halo, thickness: size * halo-width * 2, join: "round"), body)
+
+// 字型只有一種粗細，所以用同色的細邊把筆畫加粗一點
+#let bolder(size, body) = text(stroke: (paint: ink, thickness: size * bold-width, join: "round"), body)
 
 // 注音的 ㄧ 橫排時要寫成直的，和課本一樣
 #let zhuyin-char(c, size) = if c == "ㄧ" {
@@ -75,14 +80,15 @@
   let x = 0pt
   for u in units {
     let w = unit-width(u, s, pitch)
-    let put(dy, size, body) = place(dx: x + (w - measure(body).width) / 2, dy: dy,
-      if pass == "halo" { haloed(size, halo, body) } else { body })
+    let put(dy, size, body, bold: true) = place(dx: x + (w - measure(body).width) / 2, dy: dy,
+      if pass == "halo" { haloed(size, halo, body) } else if bold { bolder(size, body) } else { body })
     if u.kind == "han" {
       put(-s * 1.03, s * ratio-roman, roman-of(u, s))
       put(s * 0.50, s * ratio-zhuyin, zhuyin-of(u, s))
     }
     if u.kind != "gap" {
-      put(0pt, s * if u.kind == "han" { 0.7 } else { 0.4 }, text(font: font, weight: weight, size: s, u.text))
+      put(0pt, s * if u.kind == "han" { 0.7 } else { 0.4 }, text(font: font, weight: weight, size: s, u.text),
+        bold: weight < 700)          // 標題漢字本來就是粗體
     }
     x += w
   }
