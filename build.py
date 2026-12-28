@@ -63,6 +63,7 @@ def load(path):
         "background": [f"/backgrounds/{b}" for b in bg],
         "veil": raw.get("veil", 0),
         "halo": raw.get("halo"),
+        "comic": raw.get("comic"),        # 漫畫版的格子，只有做成漫畫的課才寫
     }
 
 
@@ -104,7 +105,26 @@ def halo_colors(data):
     return out
 
 
+def comic_halos(comic):
+    """漫畫版：每一格的描邊顏色取自那一格放字的地方"""
+    for p in comic["panels"]:
+        if not p.get("picture") or p.get("halo"):
+            continue
+        img = Image.open(ROOT / "backgrounds" / p["picture"]).convert("RGB")
+        xs, ys = zip(*p["shape"])
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+        scale = min(img.width / w, img.height / h)          # 和 template 一樣置中鋪滿
+        ox, oy = (img.width - w * scale) / 2, (img.height - h * scale) / 2
+        x, y, qw, qh = p["quiet"][0]
+        x, y = ox + (x - min(xs)) * scale, oy + (y - min(ys)) * scale
+        area = img.crop([max(0, int(v)) for v in (x, y, x + qw * scale, y + qh * scale)])
+        area.thumbnail((200, 200))
+        p["halo"] = base_color(area, 0)
+
+
 def compile_pdf(data, mode, output, bleed=0, **kw):
+    if data.get("comic"):
+        comic_halos(data["comic"])
     typst_compile({**data, "halo": halo_colors(data)}, mode, output, bleed, **kw)
 
 

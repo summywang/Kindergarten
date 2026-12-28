@@ -48,8 +48,16 @@ def area(bottom):
     raise SystemExit(f"字排到 {bottom:.0f}%，下面放不下圖")
 
 
+def comic(number, panels):
+    """漫畫版一格一張圖，尺寸和範圍寫在課文檔每一格的 gpt，不用量"""
+    lines = [f"第 {number} 課：漫畫，不是一張跨頁，一格一張圖，一共 {len(panels)} 張"]
+    return "\n".join(lines + [f"- 第 {i} 張：{p['gpt']}" for i, p in enumerate(panels, 1)])
+
+
 def make(number):
     data = build.load(HERE.parent / "lessons" / f"{number:02d}.yaml")
+    if data["comic"]:
+        return comic(number, data["comic"]["panels"]), None
     mask = layout(data)
     bottoms = text_bottom(mask, 0, .5, TITLE_END), text_bottom(mask, .5, 1)
     left, right = map(area, bottoms)
@@ -69,7 +77,7 @@ def main():
     for n in lessons:
         line, bottoms = make(n)
         lines.append(line)
-        print(line, "字排到 %.1f%% / %.1f%%" % bottoms)
+        print(line, "字排到 %.1f%% / %.1f%%" % bottoms if bottoms else "")
     body = (HERE / "prompt.txt").read_text(encoding="utf-8").format(
         areas="\n".join(lines), draw=f"先畫第 {lessons[0]} 課。").strip()
     out = HERE / "output"

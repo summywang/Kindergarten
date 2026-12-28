@@ -164,6 +164,65 @@
   })
 }
 
+// 漫畫版：格子形狀、圖和每一句的位置都寫在課文檔的 comic 裡，單位 mm，左上角是 (0, 0)
+#let comic(bg: true) = context {
+  let c = d.comic
+  let s = c.size * 1pt
+  let mm(p) = (p.at(0) * 1mm, p.at(1) * 1mm)
+  let lines = d.left + d.right
+  let guide = c.at("guide", default: none)       // "text" = 看版型；"gpt" = 給 GPT 的格子圖
+  // line 格線的顏色；gutter 格子之間的底色
+  place(rect(width: 100%, height: 100%, stroke: none, fill: rgb(c.at("gutter", default: "#ffffff"))))
+  place(dx: bleed, dy: bleed, {
+    for (i, p) in c.panels.enumerate() {
+      let xs = p.shape.map(q => q.at(0)); let ys = p.shape.map(q => q.at(1))
+      let (x0, y0, w, h) = (calc.min(..xs), calc.min(..ys), calc.max(..xs) - calc.min(..xs), calc.max(..ys) - calc.min(..ys))
+      if guide != none { place(polygon(fill: rgb("#cfe6f2"), stroke: none, ..p.shape.map(mm))) }
+      else if bg and p.at("picture", default: none) != none {
+        // 圖置中鋪滿格子，再切成格子的形狀
+        place(dx: x0 * 1mm, dy: y0 * 1mm, polygon(stroke: none,
+          fill: tiling(size: (w * 1mm, h * 1mm), relative: "self",
+            image("/backgrounds/" + p.picture, width: w * 1mm, height: h * 1mm, fit: "cover")),
+          ..p.shape.map(q => ((q.at(0) - x0) * 1mm, (q.at(1) - y0) * 1mm))))
+      } else if bg {
+        place(polygon(fill: rgb("#eaf4f9"), stroke: none, ..p.shape.map(mm)))      // 還沒有圖的格子
+      }
+      if guide != none { for t in p.quiet {
+        place(dx: t.at(0) * 1mm, dy: t.at(1) * 1mm, rect(width: t.at(2) * 1mm, height: t.at(3) * 1mm,
+          radius: 4mm, fill: white.transparentize(15%)))
+      } }
+      if guide == "gpt" {
+        place(dx: p.label.at(0) * 1mm - 14mm, dy: p.label.at(1) * 1mm - 14mm, circle(radius: 14mm, fill: accent,
+          align(center + horizon, text(font: font-title, weight: 700, size: 50pt, fill: white,
+            top-edge: "bounds", bottom-edge: "bounds", str(i + 1)))))
+      }
+    }
+    for p in c.panels {
+      place(polygon(fill: none, stroke: (paint: rgb(c.at("line", default: "#1f1a17")), thickness: 1mm, join: "miter"), ..p.shape.map(mm)))
+    }
+    if guide != "gpt" {
+      let halo(i) = rgb(c.panels.at(i).at("halo", default: "#ffffff"))
+      let tx = c.title.at(0) * 1mm; let ty = c.title.at(1) * 1mm; let ts = c.title-size * 1pt
+      place(dx: tx, dy: ty - ts * 0.37 - badge-r, circle(radius: badge-r, fill: accent, stroke: 1.2mm + white, inset: 0pt,
+        align(center + horizon, text(font: font-title, weight: 700, size: 44pt, fill: white,
+          top-edge: "bounds", bottom-edge: "bounds", str(d.number)))))
+      place(dx: tx + 2 * badge-r + 7mm, dy: ty, line-of(d.title, ts, font-title, 700, pitch-title, halo(0)))
+      for (i, p) in c.panels.enumerate() {
+        // rows 是每一排幾個單位（字和標點都算），不寫就一排到底
+        let units = lines.at(i); let start = 0
+        let rows = p.at("rows", default: (units.len(),))
+        for (j, n) in rows.enumerate() {
+          place(dx: p.text.at(0) * 1mm, dy: (p.text.at(1) + j * c.row-gap) * 1mm,
+            line-of(units.slice(start, calc.min(start + n, units.len())), s, font-text, 400, pitch-text, halo(i)))
+          start += n
+        }
+      }
+    }
+  })
+}
+
+#let spread = if d.at("comic", default: none) != none { comic } else { spread }
+
 #set document(title: "第" + str(d.number) + "課 " + d.title.map(u => u.at("text", default: "")).join())
 #if mode == "pages" {
   set page(width: page-w + 2 * bleed, height: page-h + 2 * bleed, margin: 0pt)
